@@ -1,0 +1,3367 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>For You, Always</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400;1,500&family=Playfair+Display:ital,wght@0,400;0,500;0,700;1,400;1,500&family=Lato:wght@100;300;400&family=Cinzel:wght@400;500&display=swap"
+    rel="stylesheet">
+  <style>
+    :root {
+      --rose: #e8799a;
+      --rose-light: #f2a8c0;
+      --rose-glow: rgba(232, 121, 154, 0.15);
+      --rose-deep: #c45c7f;
+      --purple: #9b59b6;
+      --purple-soft: rgba(155, 89, 182, 0.2);
+      --gold: #d4a374;
+      --gold-light: #e8c49a;
+      --cream: #fdf6f0;
+      --white: #fff8f5;
+      --bg: #070408;
+      --bg2: #0d080f;
+      /* Upgraded spacing scale */
+      --space-xs: clamp(6px, 1vh, 10px);
+      --space-sm: clamp(12px, 2vh, 20px);
+      --space-md: clamp(20px, 3vh, 36px);
+      --space-lg: clamp(36px, 6vh, 64px);
+      /* Photo aspect ratios */
+      --ratio-portrait: 3/4;
+      --ratio-landscape: 4/3;
+      --ratio-cinematic: 16/9;
+      --ratio-square: 1/1;
+      /* Elegant border */
+      --border-subtle: 1px solid rgba(232, 121, 154, 0.14);
+      --border-glow: 1px solid rgba(232, 121, 154, 0.32);
+      /* Glass surfaces */
+      --glass-bg: rgba(255, 248, 250, 0.04);
+      --glass-strong: rgba(255, 248, 250, 0.065);
+    }
+
+    *,
+    *::before,
+    *::after {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    html {
+      overflow: hidden;
+      height: 100%;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--white);
+      font-family: 'Lato', sans-serif;
+      font-weight: 300;
+      overflow: hidden;
+      height: 100%;
+      cursor: default;
+    }
+
+    /* ── CANVAS BACKGROUND ── */
+    #bg-canvas {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    /* ── AUDIO ── */
+    #music-btn {
+      position: fixed;
+      top: 24px;
+      right: 28px;
+      z-index: 1000;
+      width: 46px;
+      height: 46px;
+      border-radius: 50%;
+      border: 1px solid rgba(232, 121, 154, 0.4);
+      background: rgba(10, 5, 12, 0.7);
+      backdrop-filter: blur(12px);
+      color: var(--rose-light);
+      font-size: 18px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.4s ease;
+      box-shadow: 0 0 18px rgba(232, 121, 154, 0.2);
+    }
+
+    #music-btn:hover {
+      border-color: var(--rose);
+      box-shadow: 0 0 30px rgba(232, 121, 154, 0.4);
+      transform: scale(1.06);
+    }
+
+    /* ── PROGRESS BAR ── */
+    #scroll-progress {
+      position: fixed;
+      top: 0;
+      left: 0;
+      height: 2px;
+      background: linear-gradient(90deg, var(--purple), var(--rose), var(--gold));
+      z-index: 999;
+      width: 0%;
+      transition: width 0.1s linear;
+      box-shadow: 0 0 8px var(--rose);
+    }
+
+    /* ── LOADING SCREEN ── */
+    #loader {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      background: var(--bg);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 20px;
+      transition: opacity 1.2s ease, visibility 1.2s ease;
+    }
+
+    #loader.hidden {
+      opacity: 0;
+      visibility: hidden;
+    }
+
+    .loader-heart {
+      font-size: 42px;
+      animation: heartbeat 1.4s ease-in-out infinite;
+    }
+
+    .loader-text {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.1rem;
+      font-style: italic;
+      color: var(--rose-light);
+      letter-spacing: 0.2em;
+      opacity: 0.8;
+    }
+
+    @keyframes heartbeat {
+
+      0%,
+      100% {
+        transform: scale(1);
+      }
+
+      14% {
+        transform: scale(1.2);
+      }
+
+      28% {
+        transform: scale(1);
+      }
+
+      42% {
+        transform: scale(1.15);
+      }
+
+      70% {
+        transform: scale(1);
+      }
+    }
+
+    /* ── CINEMATIC SCROLL WRAPPER ── */
+    #cinema-wrap {
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+      overflow: hidden;
+    }
+
+    /* ── SECTION NAV DOTS ── */
+    #cinema-dots {
+      position: fixed;
+      right: 22px;
+      top: 50%;
+      transform: translateY(-50%);
+      z-index: 900;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      pointer-events: all;
+    }
+
+    .cdot {
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: rgba(232, 121, 154, 0.25);
+      border: 1px solid rgba(232, 121, 154, 0.4);
+      cursor: pointer;
+      transition: all 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
+      display: block;
+    }
+
+    .cdot.active {
+      background: var(--rose);
+      box-shadow: 0 0 10px rgba(232, 121, 154, 0.8), 0 0 20px rgba(232, 121, 154, 0.3);
+      transform: scale(1.7);
+    }
+
+    .cdot:hover:not(.active) {
+      background: rgba(232, 121, 154, 0.55);
+      transform: scale(1.3);
+    }
+
+    /* ── SECTIONS — cinematic fullscreen slides ── */
+    section {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100vh;
+      z-index: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: clamp(52px, 8vh, 80px) clamp(16px, 4vw, 40px);
+      overflow: hidden;
+      /* cinematic transition */
+      transition:
+        transform 1.05s cubic-bezier(0.76, 0, 0.24, 1),
+        opacity 1.05s cubic-bezier(0.76, 0, 0.24, 1),
+        scale 1.05s cubic-bezier(0.76, 0, 0.24, 1);
+      /* default: hidden below */
+      transform: translateY(100vh);
+      opacity: 0;
+      scale: 0.96;
+      will-change: transform, opacity, scale;
+      pointer-events: none;
+    }
+
+    section.cs-current {
+      transform: translateY(0);
+      opacity: 1;
+      scale: 1;
+      z-index: 2;
+      pointer-events: all;
+    }
+
+    section.cs-above {
+      transform: translateY(-100vh);
+      opacity: 0;
+      scale: 0.96;
+      z-index: 1;
+      pointer-events: none;
+    }
+
+    section.cs-below {
+      transform: translateY(100vh);
+      opacity: 0;
+      scale: 0.96;
+      z-index: 1;
+      pointer-events: none;
+    }
+
+    /* ── HERO ── */
+    #hero {
+      flex-direction: column;
+      text-align: center;
+      background: radial-gradient(ellipse 80% 60% at 50% 40%, rgba(155, 89, 182, 0.08) 0%, transparent 70%);
+    }
+
+    .hero-eyebrow {
+      font-family: 'Cinzel', serif;
+      font-size: 0.65rem;
+      letter-spacing: 0.55em;
+      text-transform: uppercase;
+      color: var(--rose);
+      opacity: 0;
+      animation: fadeUp 1s 1.5s forwards;
+      margin-bottom: 30px;
+    }
+
+    .hero-title {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(3.4rem, 9vw, 7.5rem);
+      font-weight: 400;
+      line-height: 1.02;
+      background: linear-gradient(140deg, #fff8f5 15%, var(--rose-light) 50%, #c9a0dc 85%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      opacity: 0;
+      animation: fadeUp 1.2s 1.8s forwards;
+      margin-bottom: 36px;
+      letter-spacing: -0.01em;
+    }
+
+    .hero-title em {
+      font-style: italic;
+    }
+
+    .hero-sub {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(1.05rem, 2.4vw, 1.4rem);
+      font-style: italic;
+      color: rgba(255, 248, 245, 0.6);
+      max-width: 520px;
+      line-height: 1.9;
+      opacity: 0;
+      animation: fadeUp 1.2s 2.2s forwards;
+      margin-bottom: 64px;
+    }
+
+    /* Decorative accent line */
+    .hero-ornament {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      opacity: 0;
+      animation: fadeIn 1s 2s forwards;
+      margin-bottom: 32px;
+    }
+
+    .hero-ornament-line {
+      width: 60px;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(232, 121, 154, 0.5));
+    }
+
+    .hero-ornament-line:last-child {
+      background: linear-gradient(270deg, transparent, rgba(232, 121, 154, 0.5));
+    }
+
+    .hero-ornament-diamond {
+      width: 6px;
+      height: 6px;
+      background: var(--rose);
+      transform: rotate(45deg);
+      box-shadow: 0 0 10px var(--rose);
+    }
+
+    .scroll-hint {
+      position: absolute;
+      bottom: 36px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      opacity: 0;
+      animation: fadeIn 1s 3s forwards;
+    }
+
+    .scroll-hint span {
+      font-size: 0.65rem;
+      letter-spacing: 0.3em;
+      color: rgba(255, 255, 255, 0.3);
+      text-transform: uppercase;
+    }
+
+    .scroll-line {
+      width: 1px;
+      height: 50px;
+      background: linear-gradient(to bottom, var(--rose), transparent);
+      animation: scrollPulse 2s ease-in-out infinite;
+    }
+
+    @keyframes scrollPulse {
+
+      0%,
+      100% {
+        opacity: 0.3;
+        transform: scaleY(1);
+      }
+
+      50% {
+        opacity: 0.9;
+        transform: scaleY(1.1);
+      }
+    }
+
+    /* ── CHAPTER LABELS ── */
+    .chapter-label {
+      font-family: 'Cinzel', serif;
+      font-size: 0.6rem;
+      letter-spacing: 0.5em;
+      text-transform: uppercase;
+      color: var(--rose);
+      margin-bottom: 16px;
+      opacity: 0.75;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+    }
+
+    .chapter-label::before,
+    .chapter-label::after {
+      content: '';
+      display: inline-block;
+      width: 24px;
+      height: 1px;
+      background: currentColor;
+      opacity: 0.5;
+    }
+
+
+    /* ── GLASS CARD ── */
+    .glass {
+      background: var(--glass-bg);
+      border: var(--border-subtle);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border-radius: 24px;
+      padding: clamp(32px, 5vh, 60px) clamp(28px, 4vw, 64px);
+      box-shadow:
+        0 0 80px rgba(155, 89, 182, 0.07),
+        0 24px 70px rgba(0, 0, 0, 0.45),
+        inset 0 1px 0 rgba(255, 255, 255, 0.07),
+        inset 0 -1px 0 rgba(232, 121, 154, 0.04);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .glass::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(232, 121, 154, 0.3), transparent);
+      pointer-events: none;
+    }
+
+    /* ── BEGINNING ── */
+    #beginning {
+      background: radial-gradient(ellipse 60% 80% at 30% 50%, rgba(155, 89, 182, 0.06) 0%, transparent 70%);
+      position: relative;
+    }
+
+    .beginning-inner {
+      max-width: 700px;
+      text-align: center;
+    }
+
+    .section-title {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(2rem, 5vw, 3.5rem);
+      font-weight: 400;
+      line-height: 1.15;
+      margin-bottom: 28px;
+    }
+
+    .section-title em {
+      font-style: italic;
+      color: var(--rose-light);
+    }
+
+    .section-body {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(1.05rem, 2vw, 1.22rem);
+      line-height: 1.95;
+      color: rgba(255, 248, 245, 0.72);
+    }
+
+    .section-body strong {
+      color: var(--rose-light);
+      font-weight: 400;
+    }
+
+    /* ── MEMORIES GRID ── */
+    #memories {
+      flex-direction: column;
+      gap: clamp(16px, 3vh, 50px);
+    }
+
+    .memories-title {
+      text-align: center;
+    }
+
+    .memories-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr));
+      gap: clamp(10px, 1.5vh, 20px);
+      max-width: 1100px;
+      width: 100%;
+      overflow: hidden;
+    }
+
+    .memory-card {
+      background: var(--glass-bg);
+      border: var(--border-subtle);
+      border-radius: 20px;
+      padding: clamp(20px, 3vh, 40px) clamp(18px, 2.5vw, 36px);
+      position: relative;
+      overflow: hidden;
+      transition: transform 0.5s cubic-bezier(0.34, 1.2, 0.64, 1), box-shadow 0.5s ease, border-color 0.5s ease;
+    }
+
+    .memory-card::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(ellipse 80% 60% at 30% 20%, rgba(232, 121, 154, 0.07), transparent);
+      opacity: 0;
+      transition: opacity 0.4s ease;
+    }
+
+    .memory-card::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(232, 121, 154, 0.25), transparent);
+      opacity: 0;
+      transition: opacity 0.4s ease;
+    }
+
+    .memory-card:hover::before {
+      opacity: 1;
+    }
+
+    .memory-card:hover::after {
+      opacity: 1;
+    }
+
+    .memory-card:hover {
+      transform: translateY(-8px);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.4), 0 0 40px rgba(232, 121, 154, 0.1);
+      border-color: rgba(232, 121, 154, 0.28);
+    }
+
+    .memory-icon {
+      font-size: clamp(1.4rem, 2.8vh, 2.2rem);
+      margin-bottom: clamp(10px, 1.8vh, 20px);
+      display: block;
+    }
+
+    .memory-card h3 {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(1rem, 1.6vh, 1.28rem);
+      font-weight: 400;
+      margin-bottom: clamp(8px, 1.2vh, 16px);
+      color: var(--rose-light);
+      letter-spacing: 0.01em;
+    }
+
+    .memory-card p {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(0.9rem, 1.4vh, 1.08rem);
+      line-height: 1.75;
+      color: rgba(255, 248, 245, 0.62);
+    }
+
+    /* ── FEELINGS ── */
+    #feelings {
+      flex-direction: column;
+      text-align: center;
+      gap: clamp(22px, 4vh, 52px);
+      background: radial-gradient(ellipse 70% 50% at 70% 60%, rgba(232, 121, 154, 0.05) 0%, transparent 70%);
+    }
+
+    .feelings-quote {
+      max-width: 700px;
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(1.08rem, 2.6vh, 2.3rem);
+      font-style: italic;
+      font-weight: 300;
+      line-height: 1.7;
+      color: rgba(255, 248, 245, 0.86);
+      position: relative;
+      padding: clamp(20px, 3vh, 36px) clamp(28px, 4vw, 52px);
+    }
+
+    .feelings-quote::before {
+      content: '\201C';
+      font-family: 'Playfair Display', serif;
+      font-size: 7rem;
+      color: var(--rose);
+      opacity: 0.18;
+      position: absolute;
+      line-height: 1;
+      top: -20px;
+      left: 0;
+    }
+
+    .feelings-quote::after {
+      content: '\201D';
+      font-family: 'Playfair Display', serif;
+      font-size: 7rem;
+      color: var(--rose);
+      opacity: 0.18;
+      position: absolute;
+      line-height: 1;
+      bottom: -50px;
+      right: 0;
+    }
+
+    /* ── PHOTO SECTION — Chapter IV ── */
+    #photos {
+      flex-direction: column;
+      gap: clamp(24px, 4vh, 50px);
+    }
+
+    .photos-title {
+      text-align: center;
+    }
+
+    /* Cinematic horizontal scroll strip */
+    .photo-film {
+      display: flex;
+      gap: clamp(14px, 2vw, 22px);
+      overflow-x: auto;
+      padding: 20px 24px 36px;
+      scrollbar-width: thin;
+      scrollbar-color: rgba(232, 121, 154, 0.3) transparent;
+      max-width: 1200px;
+      width: 100%;
+      scroll-snap-type: x mandatory;
+      -webkit-overflow-scrolling: touch;
+      overflow: auto;
+
+    }
+
+    .photo-film::-webkit-scrollbar {
+      height: 2px;
+    }
+
+    .photo-film::-webkit-scrollbar-track {
+      background: transparent;
+    }
+
+    .photo-film::-webkit-scrollbar-thumb {
+      background: rgba(232, 121, 154, 0.3);
+      border-radius: 2px;
+    }
+
+    /* Upgraded photo frames — varying aspect ratios for visual rhythm */
+    .photo-frame {
+      flex: 0 0 auto;
+      border-radius: 14px;
+      overflow: hidden;
+      border: var(--border-subtle);
+      position: relative;
+      transition: transform 0.5s cubic-bezier(0.34, 1.2, 0.64, 1), box-shadow 0.5s ease;
+      cursor: pointer;
+      scroll-snap-align: center;
+      background: linear-gradient(145deg, #12061a, #1e0d30);
+      box-shadow: 0 8px 30px rgba(0, 0, 0, 0.45);
+    }
+
+    /* Portrait ratio — taller, good for individual person shots */
+    .photo-frame.pf-portrait {
+      width: clamp(180px, 22vw, 260px);
+      aspect-ratio: 3/4;
+    }
+
+    /* Landscape ratio — good for scenery/couples */
+    .photo-frame.pf-landscape {
+      width: clamp(260px, 32vw, 380px);
+      aspect-ratio: 4/3;
+    }
+
+    /* Square — great for close-ups */
+    .photo-frame.pf-square {
+      width: clamp(200px, 24vw, 290px);
+      aspect-ratio: 1/1;
+    }
+
+    .photo-frame:hover {
+      transform: translateY(-10px) rotate(-0.8deg) scale(1.02);
+      box-shadow: 0 28px 65px rgba(0, 0, 0, 0.6), 0 0 30px rgba(232, 121, 154, 0.2);
+      z-index: 2;
+      border-color: rgba(232, 121, 154, 0.3);
+    }
+
+    .photo-frame img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      transition: transform 0.7s ease;
+    }
+
+    .photo-frame:hover img {
+      transform: scale(1.06);
+    }
+
+    .photo-placeholder {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      font-family: 'Cormorant Garamond', serif;
+      font-style: italic;
+      font-size: 0.92rem;
+      color: rgba(255, 255, 255, 0.35);
+      padding: 24px;
+      text-align: center;
+    }
+
+    .photo-ph-icon {
+      font-size: 2rem;
+      opacity: 0.4;
+    }
+
+    /* Dynamic photo backgrounds */
+    .photo-frame:nth-child(1) {
+      background: linear-gradient(145deg, #1a0a1a, #2d0f2d);
+    }
+
+    .photo-frame:nth-child(2) {
+      background: linear-gradient(145deg, #0f0a1a, #1a1030);
+    }
+
+    .photo-frame:nth-child(3) {
+      background: linear-gradient(145deg, #1a0a12, #2d0f1a);
+    }
+
+    .photo-frame:nth-child(4) {
+      background: linear-gradient(145deg, #0a0f1a, #0f1a2d);
+    }
+
+    .photo-frame:nth-child(5) {
+      background: linear-gradient(145deg, #1a0f0a, #2d1a0f);
+    }
+
+    .photo-caption {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      padding: 40px 18px 16px;
+      background: linear-gradient(to top, rgba(7, 4, 8, 0.92), transparent);
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 0.9rem;
+      font-style: italic;
+      color: var(--rose-light);
+      opacity: 0;
+      transition: opacity 0.4s ease;
+      letter-spacing: 0.02em;
+    }
+
+    .photo-frame:hover .photo-caption {
+      opacity: 1;
+    }
+
+    /* ── VIDEO JOURNEY ── */
+    #video-journey {
+      flex-direction: column;
+      gap: clamp(20px, 4vh, 50px);
+      background: radial-gradient(ellipse 60% 60% at 50% 50%, rgba(155, 89, 182, 0.07) 0%, transparent 70%);
+    }
+
+    .video-title {
+      text-align: center;
+      max-width: 700px;
+    }
+
+    .video-frame {
+      width: 100%;
+      max-width: 760px;
+      aspect-ratio: 16/9;
+      border-radius: 18px;
+      overflow: hidden;
+      border: 1px solid rgba(232, 121, 154, 0.2);
+      background: rgba(255, 248, 250, 0.02);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      box-shadow: 0 0 60px rgba(155, 89, 182, 0.12), 0 30px 70px rgba(0, 0, 0, 0.5);
+    }
+
+    .video-placeholder {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 20px;
+      text-align: center;
+      padding: 40px;
+    }
+
+    .video-play-btn {
+      width: 70px;
+      height: 70px;
+      border-radius: 50%;
+      background: rgba(232, 121, 154, 0.15);
+      border: 2px solid rgba(232, 121, 154, 0.4);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 24px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      animation: pulsePlay 2s ease-in-out infinite;
+    }
+
+    .video-play-btn:hover {
+      background: rgba(232, 121, 154, 0.3);
+      box-shadow: 0 0 30px rgba(232, 121, 154, 0.4);
+      transform: scale(1.1);
+    }
+
+    @keyframes pulsePlay {
+
+      0%,
+      100% {
+        box-shadow: 0 0 0 0 rgba(232, 121, 154, 0.3);
+      }
+
+      50% {
+        box-shadow: 0 0 0 15px rgba(232, 121, 154, 0);
+      }
+    }
+
+    .video-placeholder p {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.05rem;
+      font-style: italic;
+      color: rgba(255, 248, 245, 0.55);
+      max-width: 380px;
+      line-height: 1.7;
+    }
+
+    /* ── TIMELINE ── */
+    #timeline {
+      flex-direction: column;
+      gap: clamp(20px, 4vh, 60px);
+    }
+
+    .timeline-wrap {
+      max-width: 700px;
+      width: 100%;
+      overflow: hidden;
+    }
+
+    .timeline-item {
+      display: flex;
+      gap: 30px;
+      align-items: flex-start;
+      margin-bottom: clamp(20px, 3.5vh, 48px);
+      opacity: 0;
+      transform: translateX(-30px);
+      transition: all 0.7s ease;
+    }
+
+    .timeline-item.visible {
+      opacity: 1;
+      transform: translateX(0);
+    }
+
+    .timeline-item:nth-child(even) {
+      flex-direction: row-reverse;
+      text-align: right;
+    }
+
+    .timeline-item:nth-child(even) {
+      transform: translateX(30px);
+    }
+
+    .timeline-item:nth-child(even).visible {
+      transform: translateX(0);
+    }
+
+    .tl-dot {
+      flex-shrink: 0;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: var(--rose);
+      margin-top: 6px;
+      box-shadow: 0 0 14px var(--rose);
+      position: relative;
+    }
+
+    .tl-dot::after {
+      content: '';
+      position: absolute;
+      width: 1px;
+      height: 60px;
+      background: linear-gradient(to bottom, rgba(232, 121, 154, 0.4), transparent);
+      left: 50%;
+      top: 18px;
+      transform: translateX(-50%);
+    }
+
+    .tl-content h4 {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.15rem;
+      font-weight: 400;
+      color: var(--rose-light);
+      margin-bottom: 8px;
+    }
+
+    .tl-content p {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.05rem;
+      line-height: 1.75;
+      color: rgba(255, 248, 245, 0.62);
+    }
+
+    .tl-date {
+      font-size: 0.7rem;
+      letter-spacing: 0.25em;
+      color: rgba(232, 121, 154, 0.5);
+      text-transform: uppercase;
+      margin-bottom: 8px;
+    }
+
+    /* ── PROPOSAL ── */
+    #proposal {
+      flex-direction: column;
+      text-align: center;
+      gap: 0;
+      background:
+        radial-gradient(ellipse 80% 60% at 50% 50%, rgba(232, 121, 154, 0.08) 0%, transparent 65%),
+        radial-gradient(ellipse 50% 80% at 30% 70%, rgba(155, 89, 182, 0.06) 0%, transparent 60%);
+      min-height: 100vh;
+      padding: clamp(60px, 10vh, 100px) clamp(16px, 4vw, 40px);
+    }
+
+    .proposal-inner {
+      max-width: 700px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: clamp(16px, 3vh, 40px);
+    }
+
+    .proposal-ring {
+      font-size: 4rem;
+      animation: floatRing 3s ease-in-out infinite;
+    }
+
+    @keyframes floatRing {
+
+      0%,
+      100% {
+        transform: translateY(0) rotate(-5deg);
+      }
+
+      50% {
+        transform: translateY(-14px) rotate(5deg);
+      }
+    }
+
+    .proposal-eyebrow {
+      font-size: 0.68rem;
+      letter-spacing: 0.45em;
+      text-transform: uppercase;
+      color: var(--rose);
+      opacity: 0.8;
+    }
+
+    .proposal-title {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(2.4rem, 6vw, 4.5rem);
+      font-weight: 400;
+      line-height: 1.12;
+      background: linear-gradient(135deg, var(--white) 20%, var(--rose-light) 60%, #c9a0dc 90%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .proposal-body {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(1.08rem, 2.2vw, 1.3rem);
+      line-height: 1.95;
+      color: rgba(255, 248, 245, 0.75);
+      max-width: 580px;
+    }
+
+    .proposal-body em {
+      color: var(--rose-light);
+      font-style: italic;
+    }
+
+    .proposal-buttons {
+      display: flex;
+      gap: 20px;
+      flex-wrap: wrap;
+      justify-content: center;
+      margin-top: 10px;
+    }
+
+    .btn-primary {
+      padding: 18px 52px;
+      border-radius: 50px;
+      background: linear-gradient(135deg, var(--rose), #c86fa0, var(--rose-deep));
+      background-size: 200% 200%;
+      animation: shimmerBtn 4s ease-in-out infinite;
+      border: none;
+      color: #fff;
+      font-family: 'Lato', sans-serif;
+      font-size: 0.82rem;
+      letter-spacing: 0.25em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: all 0.45s ease;
+      box-shadow: 0 8px 34px rgba(232, 121, 154, 0.38);
+    }
+
+    @keyframes shimmerBtn {
+
+      0%,
+      100% {
+        background-position: 0% 50%;
+      }
+
+      50% {
+        background-position: 100% 50%;
+      }
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 16px 48px rgba(232, 121, 154, 0.55);
+    }
+
+    .btn-secondary {
+      padding: 18px 52px;
+      border-radius: 50px;
+      background: transparent;
+      border: 1px solid rgba(232, 121, 154, 0.35);
+      color: var(--rose-light);
+      font-family: 'Lato', sans-serif;
+      font-size: 0.82rem;
+      letter-spacing: 0.25em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: all 0.45s ease;
+    }
+
+    .btn-secondary:hover {
+      background: rgba(232, 121, 154, 0.08);
+      border-color: var(--rose);
+      transform: translateY(-4px);
+      box-shadow: 0 8px 30px rgba(232, 121, 154, 0.15);
+    }
+
+    /* ── YES OVERLAY ── */
+    #yes-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 2000;
+      background: rgba(7, 4, 8, 0.97);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 24px;
+      opacity: 0;
+      visibility: hidden;
+      transition: all 0.8s ease;
+      text-align: center;
+      padding: 40px;
+    }
+
+    #yes-overlay.show {
+      opacity: 1;
+      visibility: visible;
+    }
+
+    .yes-hearts {
+      font-size: 3rem;
+      animation: heartbeat 1s ease-in-out infinite;
+    }
+
+    .yes-title {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(2rem, 6vw, 4rem);
+      font-weight: 400;
+      color: var(--rose-light);
+      line-height: 1.2;
+    }
+
+    .yes-body {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.2rem;
+      font-style: italic;
+      color: rgba(255, 248, 245, 0.7);
+      max-width: 500px;
+      line-height: 1.8;
+    }
+
+    .yes-close {
+      margin-top: 10px;
+      background: none;
+      border: 1px solid rgba(232, 121, 154, 0.3);
+      color: rgba(255, 255, 255, 0.4);
+      padding: 10px 28px;
+      border-radius: 30px;
+      cursor: pointer;
+      font-size: 0.8rem;
+      letter-spacing: 0.2em;
+      font-family: 'Lato', sans-serif;
+      transition: all 0.3s ease;
+    }
+
+    .yes-close:hover {
+      border-color: var(--rose);
+      color: var(--rose-light);
+    }
+
+    /* ── FOOTER — cinematic slide ── */
+    footer {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 1;
+      transition:
+        transform 1.05s cubic-bezier(0.76, 0, 0.24, 1),
+        opacity 1.05s cubic-bezier(0.76, 0, 0.24, 1),
+        scale 1.05s cubic-bezier(0.76, 0, 0.24, 1);
+      transform: translateY(100vh);
+      opacity: 0;
+      scale: 0.96;
+      will-change: transform, opacity, scale;
+      pointer-events: none;
+      text-align: center;
+      padding: clamp(30px, 5vh, 50px) clamp(16px, 4vw, 40px);
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 0.92rem;
+      font-style: italic;
+      color: rgba(255, 248, 245, 0.3);
+      border-top: 1px solid rgba(232, 121, 154, 0.08);
+    }
+
+    footer.cs-current {
+      transform: translateY(0);
+      opacity: 1;
+      scale: 1;
+      z-index: 2;
+      pointer-events: all;
+    }
+
+    footer.cs-above {
+      transform: translateY(-100vh);
+      opacity: 0;
+      scale: 0.96;
+      pointer-events: none;
+    }
+
+    /* ── SCROLL REVEAL ── */
+    .reveal {
+      opacity: 0;
+      transform: translateY(40px);
+      transition: opacity 0.9s ease, transform 0.9s ease;
+    }
+
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* ── ANIMATIONS ── */
+    @keyframes fadeUp {
+      from {
+        opacity: 0;
+        transform: translateY(28px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+      }
+
+      to {
+        opacity: 1;
+      }
+    }
+
+    /* ── DIVIDER ── */
+    .divider {
+      width: 80px;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--rose), transparent);
+      margin: 0 auto;
+      position: relative;
+    }
+
+    .divider::after {
+      content: '◆';
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      font-size: 6px;
+      color: var(--rose);
+      opacity: 0.7;
+    }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 768px) {
+      section {
+        padding: clamp(48px, 8vh, 70px) clamp(14px, 4vw, 24px);
+      }
+
+      .glass {
+        padding: clamp(22px, 3vh, 36px) clamp(18px, 4vw, 28px);
+      }
+
+      .memories-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+
+      .timeline-item {
+        flex-direction: column !important;
+        text-align: left !important;
+      }
+
+      .timeline-item:nth-child(even) {
+        transform: translateX(0) !important;
+      }
+
+      .photo-section {
+        padding: clamp(48px, 8vh, 60px) clamp(12px, 3vw, 20px) clamp(14px, 3vh, 24px);
+      }
+    }
+
+    @media (max-width: 500px) {
+      .memories-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .beginning-inner {
+        max-width: 100%;
+      }
+    }
+
+    /* Short-screen fixes (landscape phones, small laptops) */
+    @media (max-height: 700px) {
+      section {
+        padding: 48px clamp(14px, 4vw, 40px) 20px;
+      }
+
+      .photo-section {
+        padding: 48px clamp(12px, 3vw, 30px) 16px;
+      }
+
+      .glass {
+        padding: 20px clamp(18px, 3vw, 40px);
+      }
+
+      .section-title {
+        font-size: clamp(1.4rem, 4vw, 2.4rem);
+        margin-bottom: 14px;
+      }
+
+      .section-body {
+        font-size: clamp(0.85rem, 1.4vh, 1.05rem);
+        line-height: 1.7;
+      }
+
+      .feelings-quote {
+        font-size: clamp(0.95rem, 2vh, 1.5rem);
+        padding: 12px 20px;
+      }
+
+      .proposal-ring {
+        font-size: 2.5rem;
+      }
+
+      .proposal-title {
+        font-size: clamp(1.8rem, 5vw, 3.2rem);
+      }
+
+      .proposal-body {
+        font-size: clamp(0.88rem, 1.5vh, 1.1rem);
+        line-height: 1.7;
+      }
+
+      .polaroid-stage {
+        height: min(220px, calc(100vh - 230px));
+      }
+
+      .collage-stage {
+        height: min(260px, calc(100vh - 240px));
+      }
+
+      .wide-frames-wrap {
+        height: calc(100vh - 160px);
+        gap: 8px;
+      }
+
+      .photo-section-title {
+        font-size: clamp(1.1rem, 2.5vh, 1.8rem);
+      }
+
+      .photo-section-sub {
+        margin-bottom: 12px;
+      }
+
+      .chapter-label {
+        margin-bottom: 10px;
+      }
+
+      .memories-grid {
+        gap: 8px;
+      }
+
+      .memory-card {
+        padding: 14px 16px;
+      }
+
+      .memory-icon {
+        font-size: 1.2rem;
+        margin-bottom: 8px;
+      }
+
+      .timeline-item {
+        margin-bottom: 20px;
+      }
+
+      #timeline {
+        gap: 20px;
+      }
+
+      #gallery {
+        padding: 48px 14px 16px;
+      }
+
+      .gallery-masonry {
+        gap: 8px;
+      }
+
+      .gi-tall,
+      .gi-med,
+      .gi-short {
+        aspect-ratio: 3/4;
+      }
+
+      .gi-wide {
+        aspect-ratio: 16/9;
+      }
+    }
+
+    /* Very short screens */
+    @media (max-height: 500px) {
+      section {
+        padding: 40px clamp(12px, 3vw, 30px) 12px;
+      }
+
+      .photo-section {
+        padding: 40px clamp(10px, 2vw, 20px) 10px;
+      }
+
+      .polaroid-stage {
+        height: min(180px, calc(100vh - 190px));
+      }
+
+      .collage-stage {
+        height: min(200px, calc(100vh - 200px));
+      }
+
+      .wide-frames-wrap {
+        height: calc(100vh - 130px);
+      }
+
+      .pol-3 {
+        display: none;
+      }
+
+      .cf-4,
+      .cf-5 {
+        display: none;
+      }
+    }
+
+    /* ════════════════════════════════════════════
+     PHOTO ENHANCEMENTS — NEW CINEMATIC SECTIONS
+  ════════════════════════════════════════════ */
+
+    /* ── SHARED PHOTO SECTION BASE ── */
+    .photo-section {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100vh;
+      z-index: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: clamp(50px, 8vh, 70px) clamp(16px, 4vw, 40px) clamp(20px, 4vh, 40px);
+      overflow: hidden;
+      transition:
+        transform 1.05s cubic-bezier(0.76, 0, 0.24, 1),
+        opacity 1.05s cubic-bezier(0.76, 0, 0.24, 1),
+        scale 1.05s cubic-bezier(0.76, 0, 0.24, 1);
+      transform: translateY(100vh);
+      opacity: 0;
+      scale: 0.96;
+      will-change: transform, opacity, scale;
+      pointer-events: none;
+    }
+
+    .photo-section.cs-current {
+      transform: translateY(0);
+      opacity: 1;
+      scale: 1;
+      z-index: 2;
+      pointer-events: all;
+    }
+
+    .photo-section.cs-above {
+      transform: translateY(-100vh);
+      opacity: 0;
+      scale: 0.96;
+      z-index: 1;
+      pointer-events: none;
+    }
+
+    .photo-section.cs-below {
+      transform: translateY(100vh);
+      opacity: 0;
+      scale: 0.96;
+      z-index: 1;
+      pointer-events: none;
+    }
+
+    .photo-section-label {
+      font-family: 'Cinzel', serif;
+      font-size: 0.58rem;
+      letter-spacing: 0.5em;
+      text-transform: uppercase;
+      color: var(--rose);
+      opacity: 0.72;
+      margin-bottom: clamp(6px, 1vh, 12px);
+      text-align: center;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+    }
+
+    .photo-section-label::before,
+    .photo-section-label::after {
+      content: '';
+      display: inline-block;
+      width: 22px;
+      height: 1px;
+      background: currentColor;
+      opacity: 0.5;
+    }
+
+    .photo-section-title {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(1.4rem, 3.2vh, 2.8rem);
+      font-weight: 400;
+      text-align: center;
+      margin-bottom: clamp(4px, 0.8vh, 10px);
+      background: linear-gradient(140deg, #fff8f5 15%, var(--rose-light) 60%, #c9a0dc 95%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      letter-spacing: -0.01em;
+    }
+
+    .photo-section-title em {
+      font-style: italic;
+    }
+
+    .photo-section-sub {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(0.8rem, 1.3vh, 0.95rem);
+      font-style: italic;
+      color: rgba(255, 248, 245, 0.35);
+      text-align: center;
+      margin-bottom: clamp(18px, 3.5vh, 40px);
+      letter-spacing: 0.02em;
+    }
+
+    /* ────────────────────────────────────────────
+     LAYOUT A — POLAROID STACK (after Beginning)
+  ──────────────────────────────────────────── */
+    #photos-beginning {
+      background: radial-gradient(ellipse 70% 60% at 40% 50%, rgba(155, 89, 182, 0.07) 0%, transparent 70%);
+    }
+
+    .polaroid-stage {
+      position: relative;
+      width: min(700px, 92vw);
+      height: min(400px, calc(100vh - 260px));
+      margin: 0 auto;
+      flex-shrink: 0;
+    }
+
+    .polaroid {
+      position: absolute;
+      background: rgba(255, 252, 250, 0.055);
+      border: 1px solid rgba(255, 248, 245, 0.1);
+      border-radius: 4px;
+      padding: 16px 16px 52px;
+      box-shadow:
+        0 12px 50px rgba(0, 0, 0, 0.6),
+        0 0 0 1px rgba(255, 255, 255, 0.04),
+        inset 0 1px 0 rgba(255, 255, 255, 0.08);
+      backdrop-filter: blur(4px);
+      transition: transform 0.6s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.4s ease;
+      cursor: pointer;
+      overflow: hidden;
+    }
+
+    .polaroid::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg, rgba(232, 121, 154, 0.07) 0%, transparent 50%);
+      pointer-events: none;
+    }
+
+    .polaroid:hover {
+      transform: var(--pol-hover) !important;
+      box-shadow: 0 28px 80px rgba(0, 0, 0, 0.75), 0 0 50px rgba(232, 121, 154, 0.22);
+      z-index: 10 !important;
+    }
+
+    .polaroid-img {
+      width: 100%;
+      /* Enforce 4:3 landscape ratio — perfect for polaroid style */
+      aspect-ratio: 4/3;
+      overflow: hidden;
+      border-radius: 2px;
+      background: var(--pol-bg, linear-gradient(145deg, #1a0a1a, #2d1535));
+      position: relative;
+    }
+
+    .polaroid-img img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      transition: transform 0.6s ease;
+    }
+
+    .polaroid:hover .polaroid-img img {
+      transform: scale(1.07);
+    }
+
+    .polaroid-ph {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      font-family: 'Cormorant Garamond', serif;
+      font-style: italic;
+      font-size: 0.82rem;
+      color: rgba(255, 255, 255, 0.35);
+      text-align: center;
+      padding: 10px;
+    }
+
+    .polaroid-ph-icon {
+      font-size: 1.8rem;
+      opacity: 0.4;
+    }
+
+    .polaroid-caption {
+      position: absolute;
+      bottom: 12px;
+      left: 0;
+      right: 0;
+      text-align: center;
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 0.84rem;
+      font-style: italic;
+      color: rgba(255, 248, 245, 0.48);
+      letter-spacing: 0.04em;
+      padding: 0 12px;
+    }
+
+    /* Individual polaroid positions — adjusted for larger stage */
+    .pol-1 {
+      width: 42%;
+      left: 2%;
+      top: 8%;
+      transform: rotate(-6deg);
+      --pol-hover: rotate(-3deg) translateY(-12px) scale(1.05);
+      z-index: 3;
+      --pol-bg: linear-gradient(145deg, #1a0a1a, #2d1535);
+    }
+
+    .pol-2 {
+      width: 44%;
+      left: 27%;
+      top: 2%;
+      transform: rotate(2.5deg);
+      --pol-hover: rotate(0deg) translateY(-14px) scale(1.05);
+      z-index: 4;
+      --pol-bg: linear-gradient(145deg, #0f0a1a, #1a1030);
+    }
+
+    .pol-3 {
+      width: 42%;
+      left: 54%;
+      top: 10%;
+      transform: rotate(7deg);
+      --pol-hover: rotate(4deg) translateY(-12px) scale(1.05);
+      z-index: 2;
+      --pol-bg: linear-gradient(145deg, #1a0a12, #2d0f1a);
+    }
+
+    /* Glow aura behind the stack */
+    .polaroid-stage::before {
+      content: '';
+      position: absolute;
+      inset: -40px;
+      background: radial-gradient(ellipse 80% 70% at 50% 60%, rgba(232, 121, 154, 0.08) 0%, transparent 70%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    @media (max-width: 600px) {
+      .polaroid-stage {
+        height: min(280px, calc(100vh - 260px));
+      }
+
+      .pol-1 {
+        width: 52%;
+        left: 0%;
+        top: 10%;
+      }
+
+      .pol-2 {
+        width: 54%;
+        left: 23%;
+        top: 0%;
+      }
+
+      .pol-3 {
+        width: 52%;
+        left: 46%;
+        top: 14%;
+      }
+    }
+
+    /* ────────────────────────────────────────────
+     LAYOUT B — CINEMATIC WIDE FRAMES (after Memories)
+  ──────────────────────────────────────────── */
+    #photos-memories {
+      background: radial-gradient(ellipse 60% 70% at 60% 40%, rgba(232, 121, 154, 0.05) 0%, transparent 68%);
+    }
+
+    .wide-frames-wrap {
+      display: flex;
+      /* flex-direction: column; */
+      gap: clamp(8px, 1.2vh, 14px);
+      width: min(940px, 92vw);
+      height: calc(100vh - clamp(150px, 22vh, 210px));
+      max-height: calc(100vh - 170px);
+      flex-shrink: 0;
+      width: 80%;
+      height: 50%;
+    }
+
+    .wide-frame {
+      position: relative;
+      border-radius: 12px;
+      overflow: hidden;
+      border: var(--border-subtle);
+      cursor: pointer;
+      transition: transform 0.5s ease, box-shadow 0.5s ease, border-color 0.4s ease;
+      flex: 1;
+      /* Enforce cinematic 16:9 minimum feel, but flex-grow handles the rest */
+      min-height: 80px;
+    }
+
+    .wide-frame:hover {
+      transform: scaleY(1.02);
+      box-shadow: 0 18px 55px rgba(0, 0, 0, 0.6), 0 0 35px rgba(232, 121, 154, 0.18);
+      z-index: 2;
+      border-color: rgba(232, 121, 154, 0.28);
+    }
+
+    .wide-frame-inner {
+      width: 100%;
+      height: 100%;
+      min-height: 100px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px 30px;
+      gap: 20px;
+    }
+
+    .wide-frame img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      transition: transform 0.7s ease;
+    }
+
+    .wide-frame:hover img {
+      transform: scale(1.04);
+    }
+
+    .wide-frame-ph {
+      width: 100%;
+      height: 100%;
+      min-height: 90px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 18px;
+      font-family: 'Cormorant Garamond', serif;
+      font-style: italic;
+      font-size: 0.9rem;
+      color: rgba(255, 255, 255, 0.32);
+    }
+
+    .wide-frame-ph-icon {
+      font-size: 1.6rem;
+      opacity: 0.38;
+    }
+
+    .wide-frame-overlay {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(90deg, rgba(7, 4, 8, 0.55) 0%, transparent 35%, transparent 65%, rgba(7, 4, 8, 0.45) 100%);
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.4s ease;
+    }
+
+    .wide-frame:hover .wide-frame-overlay {
+      opacity: 1;
+    }
+
+    .wide-frame-label {
+      position: absolute;
+      bottom: 16px;
+      left: 22px;
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 0.92rem;
+      font-style: italic;
+      color: var(--rose-light);
+      opacity: 0;
+      transition: opacity 0.4s ease;
+      text-shadow: 0 2px 14px rgba(0, 0, 0, 0.9);
+      letter-spacing: 0.02em;
+    }
+
+    .wide-frame:hover .wide-frame-label {
+      opacity: 1;
+    }
+
+    /* different bg gradients */
+    .wf-1 {
+      background: linear-gradient(135deg, #12061a, #1e0d30);
+    }
+
+    .wf-2 {
+      background: linear-gradient(135deg, #0f0a18, #1a0a12);
+    }
+
+    .wf-3 {
+      background: linear-gradient(135deg, #0a0f1a, #160a0a);
+    }
+
+    @media (max-width: 600px) {
+      .wide-frames-wrap {
+        gap: 10px;
+        flex-direction: column;
+        width: min(940px, 92vw);
+        height: calc(100vh - clamp(150px, 22vh, 210px));
+      }
+    }
+
+    /* ────────────────────────────────────────────
+     LAYOUT C — FLOATING COLLAGE (before proposal)
+  ──────────────────────────────────────────── */
+    #photos-before-proposal {
+      background:
+        radial-gradient(ellipse 55% 65% at 25% 55%, rgba(155, 89, 182, 0.07) 0%, transparent 65%),
+        radial-gradient(ellipse 55% 65% at 75% 45%, rgba(232, 121, 154, 0.05) 0%, transparent 65%);
+    }
+
+    .collage-stage {
+      position: relative;
+      width: min(860px, 96vw);
+      height: min(480px, calc(100vh - 250px));
+      margin: 0 auto;
+      flex-shrink: 0;
+    }
+
+    .collage-frame {
+      position: absolute;
+      border-radius: 14px;
+      overflow: hidden;
+      border: var(--border-subtle);
+      cursor: pointer;
+      animation: floatCollage var(--float-dur, 5s) ease-in-out infinite;
+      animation-delay: var(--float-delay, 0s);
+      transition: transform 0.5s ease, box-shadow 0.5s ease, z-index 0s;
+      box-shadow: 0 14px 45px rgba(0, 0, 0, 0.55);
+    }
+
+    .collage-frame:hover {
+      z-index: 20 !important;
+      box-shadow: 0 24px 70px rgba(0, 0, 0, 0.75), 0 0 40px rgba(232, 121, 154, 0.28);
+      animation-play-state: paused;
+      transform: scale(1.07) translateY(-10px) !important;
+      border-color: rgba(232, 121, 154, 0.3);
+    }
+
+    @keyframes floatCollage {
+
+      0%,
+      100% {
+        transform: translateY(0px) rotate(var(--base-rot, 0deg));
+      }
+
+      50% {
+        transform: translateY(var(--float-y, -8px)) rotate(var(--base-rot, 0deg));
+      }
+    }
+
+    .collage-frame img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      transition: transform 0.6s ease;
+    }
+
+    .collage-frame:hover img {
+      transform: scale(1.08);
+    }
+
+    .collage-ph {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      font-family: 'Cormorant Garamond', serif;
+      font-style: italic;
+      font-size: 0.82rem;
+      color: rgba(255, 255, 255, 0.3);
+      text-align: center;
+      padding: 14px;
+    }
+
+    .collage-ph-icon {
+      font-size: 1.5rem;
+      opacity: 0.38;
+    }
+
+    /* glow rings */
+    .collage-frame::after {
+      content: '';
+      position: absolute;
+      inset: -1px;
+      border-radius: inherit;
+      background: linear-gradient(135deg, rgba(232, 121, 154, 0.18), transparent, rgba(155, 89, 182, 0.12));
+      opacity: 0;
+      transition: opacity 0.4s ease;
+      pointer-events: none;
+    }
+
+    .collage-frame:hover::after {
+      opacity: 1;
+    }
+
+    /* individual collage positions — adjusted for larger stage, with proper aspect ratios */
+    .cf-1 {
+      width: 34%;
+      aspect-ratio: 3/4;
+      left: 0%;
+      top: 8%;
+      z-index: 3;
+      --base-rot: -4deg;
+      --float-y: -10px;
+      --float-dur: 5.5s;
+      --float-delay: 0s;
+      background: linear-gradient(145deg, #1a0a1a, #2d1535);
+    }
+
+    .cf-2 {
+      width: 40%;
+      aspect-ratio: 4/5;
+      left: 18%;
+      top: 0%;
+      z-index: 5;
+      --base-rot: 1deg;
+      --float-y: -12px;
+      --float-dur: 6s;
+      --float-delay: -1.2s;
+      background: linear-gradient(145deg, #0f0a1a, #1a1030);
+    }
+
+    .cf-3 {
+      width: 32%;
+      aspect-ratio: 1/1;
+      left: 54%;
+      top: 4%;
+      z-index: 4;
+      --base-rot: 5deg;
+      --float-y: -8px;
+      --float-dur: 5s;
+      --float-delay: -2.5s;
+      background: linear-gradient(145deg, #1a0a12, #2d0f1a);
+    }
+
+    .cf-4 {
+      width: 28%;
+      aspect-ratio: 3/4;
+      left: 70%;
+      top: 38%;
+      z-index: 2;
+      --base-rot: -3deg;
+      --float-y: -9px;
+      --float-dur: 6.5s;
+      --float-delay: -0.8s;
+      background: linear-gradient(145deg, #0a0f1a, #0f1a2d);
+    }
+
+    .cf-5 {
+      width: 28%;
+      aspect-ratio: 3/4;
+      left: 2%;
+      top: 48%;
+      z-index: 1;
+      --base-rot: 3deg;
+      --float-y: -7px;
+      --float-dur: 4.8s;
+      --float-delay: -3s;
+      background: linear-gradient(145deg, #1a0f0a, #2d1a0f);
+    }
+
+    @media (max-width: 700px) {
+      .collage-stage {
+        height: min(340px, calc(100vh - 270px));
+      }
+
+      .cf-4,
+      .cf-5 {
+        display: none;
+      }
+
+      .cf-1 {
+        width: 46%;
+        left: 0%;
+      }
+
+      .cf-2 {
+        width: 54%;
+        left: 22%;
+      }
+
+      .cf-3 {
+        width: 44%;
+        left: 54%;
+      }
+    }
+
+    /* ────────────────────────────────────────────
+     GALLERY SECTION — Masonry with Fixed Ratios
+  ──────────────────────────────────────────── */
+    #gallery {
+      flex-direction: column;
+      gap: 0;
+      padding: clamp(60px, 10vh, 80px) clamp(14px, 3vw, 30px) clamp(20px, 4vh, 40px);
+      background:
+        radial-gradient(ellipse 80% 50% at 50% 20%, rgba(155, 89, 182, 0.06) 0%, transparent 65%),
+        radial-gradient(ellipse 60% 60% at 80% 80%, rgba(232, 121, 154, 0.05) 0%, transparent 65%);
+      overflow-y: auto;
+      overflow-x: hidden;
+      justify-content: flex-start;
+      align-items: center;
+      scrollbar-width: thin;
+      scrollbar-color: rgba(232, 121, 154, 0.25) transparent;
+      pointer-events: all;
+    }
+
+    #gallery::-webkit-scrollbar {
+      width: 3px;
+    }
+
+    #gallery::-webkit-scrollbar-thumb {
+      background: rgba(232, 121, 154, 0.25);
+      border-radius: 2px;
+    }
+
+    .gallery-header {
+      text-align: center;
+      margin-bottom: clamp(24px, 4vh, 52px);
+      flex-shrink: 0;
+      width: 100%;
+    }
+
+    .gallery-header .chapter-label {
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: center;
+    }
+
+    /* Upgraded gallery: CSS Grid instead of column-count for perfect ratios */
+    .gallery-masonry {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      grid-auto-rows: auto;
+      gap: clamp(10px, 1.5vw, 18px);
+      width: min(1100px, 96vw);
+      margin: 0 auto;
+      grid-auto-flow: dense;
+    }
+
+    /* Size variants using grid rows and columns */
+    .gallery-item {
+      position: relative;
+      border-radius: 14px;
+      overflow: hidden;
+      cursor: pointer;
+      border: var(--border-subtle);
+      opacity: 0;
+      transform: translateY(28px);
+      transition: opacity 0.7s ease, transform 0.7s ease, box-shadow 0.45s ease, border-color 0.4s ease;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4);
+    }
+
+    .gallery-item.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .gallery-item:hover {
+      transform: translateY(-5px) scale(1.012) !important;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65), 0 0 32px rgba(232, 121, 154, 0.2);
+      z-index: 5;
+      border-color: rgba(232, 121, 154, 0.28);
+    }
+
+    .gallery-item img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      transition: transform 0.65s ease;
+    }
+
+    .gallery-item:hover img {
+      transform: scale(1.06);
+    }
+
+    /* Perfect aspect ratios using padding-bottom trick */
+    .gi-ph {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      font-family: 'Cormorant Garamond', serif;
+      font-style: italic;
+      font-size: 0.84rem;
+      color: rgba(255, 255, 255, 0.3);
+      text-align: center;
+      padding: 16px;
+      /* These will be overridden by aspect-ratio on the item */
+      min-height: 100%;
+    }
+
+    .gi-ph-icon {
+      font-size: 1.4rem;
+      opacity: 0.38;
+    }
+
+    /* Tall portrait — 2/3 */
+    .gi-tall {
+      aspect-ratio: 2/3;
+    }
+
+    /* Standard portrait — 3/4 */
+    .gi-med {
+      aspect-ratio: 3/4;
+    }
+
+    /* Short — almost square */
+    .gi-short {
+      aspect-ratio: 4/5;
+    }
+
+    /* Wide landscape */
+    .gi-wide {
+      grid-column: span 2;
+      aspect-ratio: 16/9;
+    }
+
+    /* gradient bg palette */
+    .gi-bg-1 {
+      background: linear-gradient(145deg, #12061a, #1e0d30);
+    }
+
+    .gi-bg-2 {
+      background: linear-gradient(145deg, #0f0a1a, #1a1030);
+    }
+
+    .gi-bg-3 {
+      background: linear-gradient(145deg, #1a0a12, #2d0f1a);
+    }
+
+    .gi-bg-4 {
+      background: linear-gradient(145deg, #0a0f1a, #0f1a2d);
+    }
+
+    .gi-bg-5 {
+      background: linear-gradient(145deg, #1a0f0a, #2d1a0f);
+    }
+
+    .gi-bg-6 {
+      background: linear-gradient(145deg, #0d1a0a, #1a2d0f);
+    }
+
+    .gi-bg-7 {
+      background: linear-gradient(145deg, #1a1200, #2d2000);
+    }
+
+    .gi-bg-8 {
+      background: linear-gradient(145deg, #0a1a18, #0f2d28);
+    }
+
+    /* glow overlay on hover */
+    .gallery-item::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(to top, rgba(232, 121, 154, 0.2), transparent 55%);
+      opacity: 0;
+      transition: opacity 0.4s ease;
+      z-index: 1;
+      pointer-events: none;
+    }
+
+    .gallery-item:hover::before {
+      opacity: 1;
+    }
+
+    .gi-caption {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      padding: 40px 16px 14px;
+      background: linear-gradient(to top, rgba(7, 4, 8, 0.93), transparent);
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 0.84rem;
+      font-style: italic;
+      color: var(--rose-light);
+      opacity: 0;
+      transition: opacity 0.35s ease;
+      z-index: 2;
+      letter-spacing: 0.02em;
+    }
+
+    .gallery-item:hover .gi-caption {
+      opacity: 1;
+    }
+
+    @media (max-width: 800px) {
+      .gallery-masonry {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .gi-wide {
+        grid-column: span 2;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .gallery-masonry {
+        grid-template-columns: 1fr;
+      }
+
+      .gi-wide {
+        grid-column: span 1;
+        aspect-ratio: 4/3;
+      }
+
+      #gallery {
+        padding: 50px 16px 24px;
+      }
+    }
+
+    /* ────────────────────────────────────────────
+     LIGHTBOX
+  ──────────────────────────────────────────── */
+    #lightbox {
+      position: fixed;
+      inset: 0;
+      z-index: 3000;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 0.5s ease, visibility 0.5s ease;
+      padding: 30px;
+    }
+
+    #lightbox.open {
+      opacity: 1;
+      visibility: visible;
+    }
+
+    .lb-backdrop {
+      position: absolute;
+      inset: 0;
+      background: rgba(4, 2, 6, 0.94);
+      backdrop-filter: blur(24px);
+      cursor: pointer;
+    }
+
+    .lb-content {
+      position: relative;
+      z-index: 1;
+      max-width: min(820px, 90vw);
+      max-height: 88vh;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 18px;
+      transform: scale(0.88);
+      transition: transform 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    #lightbox.open .lb-content {
+      transform: scale(1);
+    }
+
+    .lb-frame {
+      width: 100%;
+      border-radius: 14px;
+      overflow: hidden;
+      border: 1px solid rgba(232, 121, 154, 0.2);
+      box-shadow:
+        0 0 80px rgba(232, 121, 154, 0.15),
+        0 40px 100px rgba(0, 0, 0, 0.7);
+      position: relative;
+      min-height: 200px;
+      background: #0d070f;
+      flex-shrink: 0;
+      max-height: 70vh;
+    }
+
+    .lb-frame img {
+      width: 100%;
+      height: 100%;
+      max-height: 70vh;
+      object-fit: contain;
+      display: block;
+    }
+
+    .lb-ph {
+      min-height: 340px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      font-family: 'Cormorant Garamond', serif;
+      font-style: italic;
+      font-size: 1rem;
+      color: rgba(255, 255, 255, 0.35);
+      text-align: center;
+      padding: 30px;
+    }
+
+    .lb-ph-icon {
+      font-size: 2.5rem;
+      opacity: 0.35;
+    }
+
+    .lb-caption-text {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1rem;
+      font-style: italic;
+      color: rgba(255, 248, 245, 0.55);
+      text-align: center;
+      min-height: 24px;
+    }
+
+    .lb-close {
+      position: absolute;
+      top: 16px;
+      right: 16px;
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      background: rgba(10, 5, 12, 0.8);
+      border: 1px solid rgba(232, 121, 154, 0.3);
+      color: var(--rose-light);
+      font-size: 16px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.3s ease;
+      z-index: 2;
+    }
+
+    .lb-close:hover {
+      background: rgba(232, 121, 154, 0.15);
+      border-color: var(--rose);
+      box-shadow: 0 0 20px rgba(232, 121, 154, 0.3);
+    }
+
+    .lb-nav {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: rgba(10, 5, 12, 0.75);
+      border: 1px solid rgba(232, 121, 154, 0.28);
+      color: var(--rose-light);
+      font-size: 18px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.3s ease;
+      z-index: 3;
+      backdrop-filter: blur(8px);
+    }
+
+    .lb-nav:hover {
+      background: rgba(232, 121, 154, 0.15);
+      border-color: var(--rose);
+      box-shadow: 0 0 20px rgba(232, 121, 154, 0.3);
+    }
+
+    .lb-prev {
+      left: -54px;
+    }
+
+    .lb-next {
+      right: -54px;
+    }
+
+    .lb-counter {
+      font-family: 'Lato', sans-serif;
+      font-size: 0.68rem;
+      letter-spacing: 0.3em;
+      color: rgba(255, 248, 245, 0.28);
+      text-transform: uppercase;
+    }
+
+    .video-frame{
+  width: 100%;
+  max-width: 950px;
+  margin: 40px auto 0;
+  border-radius: 28px;
+  overflow: hidden;
+  box-shadow: 0 20px 60px rgba(0,0,0,0.35);
+  border: 1px solid rgba(255,255,255,0.08);
+}
+
+.memory-video{
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: cover;
+  border-radius: 28px;
+}
+
+    @media (max-width: 700px) {
+      .lb-prev {
+        left: 6px;
+      }
+
+      .lb-next {
+        right: 6px;
+      }
+
+      .lb-frame {
+        min-height: 180px;
+      }
+
+      .lb-ph {
+        min-height: 220px;
+      }
+    }
+
+    /* ── Photo section responsive tweaks ── */
+    @media (max-width: 768px) {
+      .photo-section {
+        padding: 50px 20px;
+      }
+
+      .photo-section-title {
+        font-size: clamp(1.4rem, 4vw, 2rem);
+      }
+    }
+
+    .chapter-1 {
+      display: flex;
+      flex-direction: column;
+      gap: 30px;
+    }
+
+    .chapter-0 {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .random {
+      position: absolute;
+      right: -100px;
+
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- CANVAS BACKGROUND -->
+  <canvas id="bg-canvas"></canvas>
+
+  <!-- PROGRESS BAR -->
+  <div id="scroll-progress"></div>
+
+  <!-- LOADER -->
+  <!-- <div id="loader">
+    <div class="loader-heart">💗</div>
+    <div class="loader-text">creating something just for you…</div>
+  </div> -->
+
+
+  <!-- YES OVERLAY -->
+  <div id="yes-overlay">
+    <div class="yes-hearts">💍✨💖</div>
+    <div class="yes-title">JANI Said Yes<br>to Forever</div>
+    <div class="yes-body">
+      This is the beginning of our most beautiful chapter yet.<br>
+      Thank you for choosing me, every single day.
+    </div>
+    <button class="yes-close" onclick="document.getElementById('yes-overlay').classList.remove('show')">close with love
+      ♥</button>
+  </div>
+
+  <!-- ── CINEMATIC SCROLL WRAPPER ── -->
+  <div id="cinema-wrap">
+
+    <!-- ── HERO ── -->
+    <section id="hero">
+      <p class="hero-eyebrow">a love story — written just for you Jani</p>
+      <h1 class="hero-title">For You,<br><em>Always.</em></h1>
+      <div class="hero-ornament">
+        <div class="hero-ornament-line"></div>
+        <div class="hero-ornament-diamond"></div>
+        <div class="hero-ornament-line"></div>
+      </div>
+      <p class="hero-sub">Some feelings are too deep to say with words. So I made this — a little world of us.</p>
+      <div class="scroll-hint">
+        <span>Scroll to begin</span>
+        <div class="scroll-line"></div>
+      </div>
+    </section>
+
+    <!-- ── BEGINNING - 1 ── -->
+    <section class="beginning">
+      <div class="beginning-inner glass reveal">
+        <p class="chapter-label">Chapter I — The Beginning</p>
+
+        <div class="divider" style="margin-bottom:32px;"></div>
+        <div class="chapter-1">
+          <div class="chapter-0">
+            <div class="chapter-11">
+              Tmr mone ache...?
+            </div>
+            <div class="chapter-11">
+              Sob kichur suru hoyechilo aj theke koyek bochor aage.
+              Na tumi amake chinte, na ami tomake chintam…
+              All thanks to amader god — Surya vai 🥹
+            </div>
+            <div class="chapter-11">
+              Tokhon hoyto amader kotha egote pareni, but ghure fire abar amader kotha suru hoy sei simple message
+              thekei.
+            </div>
+            <div class="chapter-11">
+              Tomake per day raate message kortam…
+              Ar tumi amake jigges korte —
+              “Ekta kotha bolo, tumi sudhu raatei message keno koro? 😂”
+            </div>
+            <div class="chapter-11">
+              Tokhon amader kotha o kom kom hoto, but still amra amader journey continue kore gechi.
+              Dhire dhire normal conversation gulo daily kotha bola ar late-night conversation e change hoye gelo......
+            </div>
+          </div>
+          <div class="chapter-0">
+            <div>
+              Amar akhono mone ache, amra first time call e kotha bolar por tomake ami jigges korechilam —
+              “Kemon laglo first call er experience?”
+            </div>
+            <div>
+              Ar tumi amake bolechile —
+              “Tumi kintu chat er theke call e besi bok bok koro😂”
+              || Bok bok boloni ota to amni bole dilam 😁 ||
+            </div>
+            <div>
+              But okhan thekei sure hoyechilo amader call e kotha bolar journey 🙃 …..
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </section>
+    <!-- ── BEGINNING - 2 ── -->
+    <section class="beginning">
+      <div class="beginning-inner glass reveal">
+        <p class="chapter-label">Chapter II — First Meet</p>
+
+        <div class="divider" style="margin-bottom:32px;"></div>
+        <div class="chapter-1">
+          <div class="chapter-0">
+            <div>
+              Then ashe sob theke luckiest part — tmr college life start howar time elo, ar tumi Kolkata te ashle....
+            </div>
+            <div>
+              Tar aage tmr sathe call e besi kotha o hoto na, but amar mone ache first time jokhon tumi PG te ase chile,
+              Sayanika o bari chole gechilo, ar ami bari theke Kolkata esechilam ekta document nite.
+            </div>
+            <div>
+              Sei 2 din amra puro raat call e kotha bolechilam first time.
+              And accidentally amar luck ta bhalo chilo, tmr college eo chuti pore gelo ar tmr PG teo keu chilo na. Tai
+              tumi bari jabe bolle — se o abar amar sathe 🙃
+            </div>
+            <div>
+              Amader first meet ❤️.....
+            </div>
+          </div>
+          <div class="chapter-0">
+            <div>
+              Amar akhono mone ache first din tomake dekhechilam —
+              haate ekta bag, kadhe ekta bag, hete hete aschile jeans ar ekta kurti pore , chtto ekta mey 🙃
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- ── PHOTOS AFTER BEGINNING — Polaroid Stack ── -->
+    <section class="photo-section" id="photos-beginning">
+      <p class="photo-section-label reveal">A Glimpse Into Us</p>
+      <h2 class="photo-section-title reveal">Where It All <em>Began</em></h2>
+      <p class="photo-section-sub reveal">Replace placeholders with your own photos</p>
+      <div class="polaroid-stage reveal">
+        <div class="polaroid pol-1" data-lightbox data-caption="The very first time…">
+          <div class="polaroid-img">
+            <!-- Replace src with your photo: <img src="YOUR_IMAGE_HERE.jpg" alt="First memory"> -->
+            <div class="polaroid-ph">
+              <img src="./public/21.jpg" alt="">
+            </div>
+          </div>
+          <!-- <div class="polaroid-caption">The very first time…</div> -->
+        </div>
+        <div class="polaroid pol-2" data-lightbox data-caption="You, in golden light">
+          <div class="polaroid-img">
+            <!-- Replace src with your photo: <img src="YOUR_IMAGE_HERE.jpg" alt="Golden moment"> -->
+            <div class="polaroid-ph">
+              <img src="./public/1.jpg" alt="">
+            </div>
+          </div>
+          <div class="polaroid-caption">Our first photo</div>
+        </div>
+        <div class="polaroid pol-3" data-lightbox data-caption="Where we used to go">
+          <div class="polaroid-img">
+            <!-- Replace src with your photo: <img src="YOUR_IMAGE_HERE.jpg" alt="Our place"> -->
+            <div class="polaroid-ph">
+              <img src="./public/4.jpg" alt="">
+            </div>
+          </div>
+          <!-- <div class="polaroid-caption">Where we used to go</div> -->
+        </div>
+        <div class="polaroid pol-3" data-lightbox data-caption="Where we used to go">
+          <div class="polaroid-img">
+            <!-- Replace src with your photo: <img src="YOUR_IMAGE_HERE.jpg" alt="Our place"> -->
+            <div class="polaroid-ph">
+              <img src="./public/5.jpg" alt="">
+            </div>
+          </div>
+          <div class="polaroid-caption">Where we used to go</div>
+        </div>
+        <div class="polaroid pol-3" data-lightbox data-caption="Where we used to go">
+          <div class="polaroid-img">
+            <!-- Replace src with your photo: <img src="YOUR_IMAGE_HERE.jpg" alt="Our place"> -->
+            <div class="polaroid-ph">
+              <img src="./public/6.jpg" alt="">
+            </div>
+          </div>
+          <div class="polaroid-caption">Where we used to go</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── PHOTOS AFTER MEMORIES — Cinematic Wide Frames ── -->
+    <section class="photo-section" id="photos-memories">
+      <p class="photo-section-label reveal">In Every Frame</p>
+      <h2 class="photo-section-title reveal">The Moments <em>Worth Keeping</em></h2>
+      <p class="photo-section-sub reveal">Click any frame to open in cinematic view</p>
+      <div class="wide-frames-wrap reveal">
+        <div class="wide-frame wf-1" data-lightbox data-caption="That day we didn't want to end">
+          <div class="wide-frame-ph">
+            <!-- Replace: <img src="YOUR_IMAGE_HERE.jpg" alt="Memory"> -->
+            <img src="./public/28.jpg" alt="">
+          </div>
+          <div class="wide-frame-overlay"></div>
+          <div class="wide-frame-label">That day we didn't want to end</div>
+        </div>
+        <div class="wide-frame wf-2" data-lightbox data-caption="Us against the world">
+          <div class="wide-frame-ph">
+            <!-- Replace: <img src="YOUR_IMAGE_HERE.jpg" alt="Memory"> -->
+            <img src="./public/38.jpg" alt="">
+          </div>
+          <div class="wide-frame-overlay"></div>
+          <div class="wide-frame-label">Us against the world</div>
+        </div>
+        <div class="wide-frame wf-3" data-lightbox data-caption="Every ordinary day with you">
+          <div class="wide-frame-ph">
+            <!-- Replace: <img src="YOUR_IMAGE_HERE.jpg" alt="Memory"> -->
+            <img src="./public/17.jpg" alt="">
+          </div>
+          <div class="wide-frame-overlay"></div>
+          <div class="wide-frame-label">Every ordinary day with you</div>
+        </div>
+      </div>
+    </section>
+
+
+    <!-- ── FEELINGS ── -->
+    <section class="beginning">
+      <div class="beginning-inner glass reveal">
+        <p class="chapter-label">Chapter III — JANI SPECIAL</p>
+
+        <div class="divider" style="margin-bottom:32px;"></div>
+        <div class="chapter-1">
+          <div class="chapter-0">
+            <div>
+              Tumi PG asar pore suru hoy amader call e kotha bola…
+              And then came the best part — video call ✨
+            </div>
+            <div>
+              Joto din theke amra video call e kotha bola suru korechi, tar por theke tomake dekhar ekta ovvesh hoye
+              geche…
+              Ki kore bojhabo tomake, tomake na dekhle kemon ekta khali khali lage.
+            </div>
+            <div>
+              Tomake jotoi dekhi na keno, still aro besi dekhte icche kore jano…
+              Sob somoy boli tomake — “photo dao”, “snap dao” 😭❤️
+              Karon tomake na dekhle din ta katei na....
+            </div>
+            <div>
+              And er majhe sob theke beautiful part holo amader meeting gulo 🥹
+              Tomar sathe dekha korte jawa, tomar sathe time spend kora — sob kichui eto special je, tomar sathe jotoi
+              time spend kori na keno, aro thakte icche kore.
+            </div>
+            <div>
+              Hoyto ami tomake bar bar boli — “ar ektu theke jao…”
+              But biswas koro, tomar sathe dekha korar por tumi chole gele ekdom bhalo lage na.
+            </div>
+            <div>
+              Jokhon train e eka eka jai na…
+              Tokhon eto ta khali khali lage je ki bolbo 💔
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+    </section>
+    <!-- ── PHOTOS ── -->
+    <section id="photos">
+      <div class="photos-title reveal">
+        <p class="chapter-label">Chapter IV — Us, Together</p>
+        <h2 class="section-title">Frames From Our <em>Story</em></h2>
+        <div class="divider" style="margin-top:20px; margin-bottom:8px;"></div>
+
+      </div>
+      <div class="photo-film">
+        <div class="photo-frame pf-portrait" data-lightbox data-caption="The day it all began…">
+          <!-- Replace: <img src="YOUR_IMAGE.jpg" alt="Memory"> -->
+          <img src="./public/50.jpeg" alt="">
+        </div>
+        <div class="photo-frame pf-portrait" data-lightbox data-caption="The day it all began…">
+          <!-- Replace: <img src="YOUR_IMAGE.jpg" alt="Memory"> -->
+          <img src="./public/10.jpg" alt="">
+        </div>
+
+        <div class="photo-frame pf-square" data-lightbox data-caption="That perfect evening">
+          <!-- Replace: <img src="YOUR_IMAGE.jpg" alt="Memory"> -->
+          <img src="./public/14.jpg" alt="">
+        </div>
+        <div class="photo-frame pf-landscape" data-lightbox data-caption="My favourite adventure">
+          <!-- Replace: <img src="YOUR_IMAGE.jpg" alt="Memory"> -->
+          <img src="./public/46.jpg" alt="">
+        </div>
+        <div class="photo-frame pf-portrait" data-lightbox data-caption="The day it all began…">
+          <!-- Replace: <img src="YOUR_IMAGE.jpg" alt="Memory"> -->
+          <img src="./public/48.jpg" alt="">
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ── VIDEO JOURNEY ── -->
+    <section id="video-journey">
+  <div class="video-title reveal">
+    <p class="chapter-label">Chapter V — Memory Journey</p>
+    <h2 class="section-title">Our Story, <em>In Motion</em></h2>
+    <p class="section-body" style="max-width:560px; margin-top:16px; opacity:0.7;">
+      Every frame a memory. Every second something I've lived and loved alongside you.
+    </p>
+  </div>
+
+  <div class="video-frame reveal">
+    <video class="memory-video" controls autoplay muted loop playsinline>
+      <source src="./public/us.mp4" type="video/mp4">
+      Your browser does not support the video tag.
+    </video>
+  </div>
+</section>
+
+
+
+    <!-- ── PHOTOS BEFORE PROPOSAL — Floating Collage ── -->
+    <section class="photo-section" id="photos-before-proposal">
+      <p class="photo-section-label reveal">Before The Question</p>
+      <h2 class="photo-section-title reveal">Everything That Led <em>Here</em></h2>
+      <p class="photo-section-sub reveal">Every photo a reason. Every reason, you.</p>
+      <div class="collage-stage reveal">
+        <div class="collage-frame cf-1" data-lightbox data-caption="A thousand small moments">
+          <!-- Replace: <img src="YOUR_IMAGE_HERE.jpg" alt="Memory"> -->
+          <img src="./public/28.jpg" alt="">
+        </div>
+        <div class="collage-frame cf-2" data-lightbox data-caption="This face. Always this face.">
+          <!-- Replace: <img src="YOUR_IMAGE_HERE.jpg" alt="Memory"> -->
+          <img src="./public/47.jpeg" alt="">
+        </div>
+        <div class="collage-frame cf-3" data-lightbox data-caption="The adventure I never want to stop">
+          <!-- Replace: <img src="YOUR_IMAGE_HERE.jpg" alt="Memory"> -->
+          <img src="./public/29.jpg" alt="">
+        </div>
+        <div class="collage-frame cf-4" data-lightbox data-caption="Somewhere beautiful with you">
+          <!-- Replace: <img src="YOUR_IMAGE_HERE.jpg" alt="Memory"> -->
+          <img src="./public/48.jpeg" alt="">
+        </div>
+        <div class="collage-frame cf-5" data-lightbox data-caption="Just us. That's everything.">
+          <!-- Replace: <img src="YOUR_IMAGE_HERE.jpg" alt="Memory"> -->
+          <img src="./public/35.jpg" alt="">
+        </div>
+      </div>
+    </section>
+
+    <!-- ── PROPOSAL ── -->
+    <section id="proposal">
+      <div class="proposal-inner reveal">
+        <div class="proposal-ring">💍</div>
+        <p class="proposal-eyebrow">Chapter VI — The Question</p>
+        <p class="proposal-body">
+          I love you JANI</em><br><br>
+
+        </p>
+        <h2 class="proposal-title">Will You<br>be my JANI,<br>Forever?</h2>
+        <div class="divider"></div>
+        <div class="proposal-buttons">
+          <button class="btn-primary" onclick="sayYes()">💖 Yes, Always</button>
+          <button class="btn-secondary" onclick="sayYes()">Yes, forever ✨</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── OUR GALLERY ── -->
+    <section class="photo-section" id="gallery">
+      <div class="gallery-header">
+        <span class="chapter-label">Our Collection</span>
+        <h2 class="photo-section-title" style="font-size:clamp(1.8rem,4vw,3rem);">Our <em>Gallery</em></h2>
+        <p class="photo-section-sub" style="margin-bottom:0;">Every memory, every moment, every smile — collected here,
+          just for you.<br>Replace placeholders with your own photos to complete our story.</p>
+      </div>
+      <div class="gallery-masonry">
+
+        <div class="gallery-item gi-tall gi-bg-1 reveal" data-lightbox data-caption="The beginning of everything">
+          <!-- Replace: <img src="YOUR_IMAGE_HERE.jpg" alt="Memory"> -->
+          <img src="./public/37.jpg" alt="">
+        </div>
+
+        <div class="gallery-item gi-med gi-bg-2 reveal" data-lightbox data-caption="You, laughing">
+          <!-- Replace: <img src="YOUR_IMAGE_HERE.jpg" alt="Memory"> -->
+          <img src="./public/47.jpeg" alt="">
+        </div>
+
+        <div class="gallery-item gi-short gi-bg-3 reveal" data-lightbox data-caption="That perfect afternoon">
+          <!-- Replace: <img src="YOUR_IMAGE_HERE.jpg" alt="Memory"> -->
+          <img src="./public/48.jpeg" alt="">
+        </div>
+
+        <div class="gallery-item gi-med gi-bg-4 reveal" data-lightbox data-caption="Under the stars">
+          <!-- Replace: <img src="YOUR_IMAGE_HERE.jpg" alt="Memory"> -->
+          <img src="./public/8.jpg" alt="">
+        </div>
+
+        <div class="gallery-item gi-tall gi-bg-5 reveal" data-lightbox data-caption="Just us">
+          <!-- Replace: <img src="YOUR_IMAGE_HERE.jpg" alt="Memory"> -->
+          <img src="./public/38.jpg" alt="">
+        </div>
+
+        <div class="gallery-item gi-short gi-bg-6 reveal" data-lightbox data-caption="A quiet morning">
+          <!-- Replace: <img src="YOUR_IMAGE_HERE.jpg" alt="Memory"> -->
+          <img src="./public/50.jpeg" alt="">
+        </div>
+
+        <div class="gallery-item gi-wide gi-bg-7 reveal" data-lightbox data-caption="The adventure we took">
+          <!-- Replace: <img src="YOUR_IMAGE_HERE.jpg" alt="Memory"> -->
+          <img src="./public/14.jpg" alt="">
+        </div>
+
+        <div class="gallery-item gi-med gi-bg-8 reveal" data-lightbox data-caption="That smile">
+          <!-- Replace: <img src="YOUR_IMAGE_HERE.jpg" alt="Memory"> -->
+          <img src="./public/17.jpg" alt="">
+        </div>
+
+        <div class="gallery-item gi-tall gi-bg-1 reveal" data-lightbox data-caption="Somewhere beautiful">
+          <!-- Replace: <img src="YOUR_IMAGE_HERE.jpg" alt="Memory"> -->
+          <img src="./public/21.jpg" alt="">
+        </div>
+
+        <div class="gallery-item gi-short gi-bg-2 reveal" data-lightbox data-caption="The in-between moments">
+          <!-- Replace: <img src="YOUR_IMAGE_HERE.jpg" alt="Memory"> -->
+          <img src="./public/27.jpg" alt="">
+        </div>
+
+        <div class="gallery-item gi-med gi-bg-3 reveal" data-lightbox data-caption="When it all felt perfect">
+          <!-- Replace: <img src="YOUR_IMAGE_HERE.jpg" alt="Memory"> -->
+          <img src="./public/29.jpg" alt="">
+        </div>
+
+        <div class="gallery-item gi-wide gi-bg-4 reveal" data-lightbox data-caption="Our world">
+          <!-- Replace: <img src="YOUR_IMAGE_HERE.jpg" alt="Memory"> -->
+          <img src="./public/46.jpg" alt="">
+        </div>
+
+      </div>
+    </section>
+
+    <!-- FOOTER -->
+    <footer>
+      <p>Made with every piece of my heart — for you, and only you. ♥</p>
+    </footer>
+
+  </div><!-- /#cinema-wrap -->
+
+  <!-- ── CINEMATIC NAV DOTS (injected by JS) ── -->
+  <div id="cinema-dots"></div>
+
+  <!-- AUDIO -->
+  <audio id="bg-music" loop>
+    <source src="https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3" type="audio/mpeg">
+  </audio>
+
+
+  <script>
+
+
+    // ── CANVAS PARTICLES ──
+    const canvas = document.getElementById('bg-canvas');
+    const ctx = canvas.getContext('2d');
+    let W, H, particles = [], mouseX = 0, mouseY = 0;
+
+    function resize() {
+      W = canvas.width = window.innerWidth;
+      H = canvas.height = window.innerHeight;
+    }
+    resize();
+    window.addEventListener('resize', resize);
+
+    window.addEventListener('mousemove', e => {
+      mouseX = e.clientX;
+      mouseY = e.clientY;
+    });
+
+    class Particle {
+      constructor() { this.reset(true); }
+      reset(init = false) {
+        this.x = Math.random() * W;
+        this.y = init ? Math.random() * H : H + 10;
+        this.size = Math.random() * 1.8 + 0.3;
+        this.speedY = Math.random() * 0.4 + 0.1;
+        this.speedX = (Math.random() - 0.5) * 0.15;
+        this.opacity = Math.random() * 0.7 + 0.1;
+        this.hue = Math.random() > 0.6 ? 320 + Math.random() * 30 : 270 + Math.random() * 40;
+        this.life = 0;
+        this.maxLife = Math.random() * 300 + 200;
+        this.twinkleSpeed = Math.random() * 0.02 + 0.005;
+        this.twinkleOffset = Math.random() * Math.PI * 2;
+      }
+      update() {
+        this.y -= this.speedY;
+        this.x += this.speedX;
+        this.life++;
+        if (this.y < -10 || this.life > this.maxLife) this.reset();
+      }
+      draw() {
+        const twinkle = Math.sin(Date.now() * this.twinkleSpeed + this.twinkleOffset);
+        const alpha = this.opacity * (0.6 + 0.4 * twinkle);
+        ctx.save();
+        ctx.globalAlpha = alpha;
+        const grad = ctx.createRadialGradient(this.x, this.y, 0, this.x, this.y, this.size * 3);
+        grad.addColorStop(0, `hsla(${this.hue},80%,80%,1)`);
+        grad.addColorStop(1, `hsla(${this.hue},80%,60%,0)`);
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        ctx.arc(this.x, this.y, this.size * 3, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+    }
+
+    // Hearts
+    class Heart {
+      constructor() { this.reset(); }
+      reset() {
+        this.x = Math.random() * W;
+        this.y = H + 30;
+        this.size = Math.random() * 10 + 5;
+        this.speed = Math.random() * 0.6 + 0.3;
+        this.opacity = Math.random() * 0.25 + 0.05;
+        this.drift = (Math.random() - 0.5) * 0.3;
+        this.rotation = Math.random() * Math.PI * 2;
+        this.rotSpeed = (Math.random() - 0.5) * 0.01;
+      }
+      update() {
+        this.y -= this.speed;
+        this.x += this.drift;
+        this.rotation += this.rotSpeed;
+        if (this.y < -40) this.reset();
+      }
+      draw() {
+        ctx.save();
+        ctx.globalAlpha = this.opacity;
+        ctx.translate(this.x, this.y);
+        ctx.rotate(this.rotation);
+        ctx.fillStyle = `rgba(232,121,154,0.8)`;
+        const s = this.size;
+        ctx.beginPath();
+        ctx.moveTo(0, -s * 0.2);
+        ctx.bezierCurveTo(s * 0.5, -s * 0.8, s, -s * 0.3, 0, s * 0.6);
+        ctx.bezierCurveTo(-s, -s * 0.3, -s * 0.5, -s * 0.8, 0, -s * 0.2);
+        ctx.fill();
+        ctx.restore();
+      }
+    }
+
+    for (let i = 0; i < 160; i++) particles.push(new Particle());
+    const hearts = [];
+    for (let i = 0; i < 12; i++) {
+      const h = new Heart();
+      h.y = Math.random() * H;
+      hearts.push(h);
+    }
+
+    // Mouse glow
+    let glowX = W / 2, glowY = H / 2;
+
+    function drawMouseGlow() {
+      const scrollY = window.scrollY;
+      const gy = mouseY;
+      const grad = ctx.createRadialGradient(mouseX, gy, 0, mouseX, gy, 200);
+      grad.addColorStop(0, 'rgba(232,121,154,0.04)');
+      grad.addColorStop(1, 'rgba(232,121,154,0)');
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, W, H);
+    }
+
+    function animate() {
+      ctx.clearRect(0, 0, W, H);
+      drawMouseGlow();
+      particles.forEach(p => { p.update(); p.draw(); });
+      hearts.forEach(h => { h.update(); h.draw(); });
+      requestAnimationFrame(animate);
+    }
+    animate();
+
+    // ── LOADER ──
+    window.addEventListener('load', () => {
+      setTimeout(() => {
+        document.getElementById('loader').classList.add('hidden');
+        // Try autoplay music softly
+        tryPlayMusic();
+      }, 1800);
+    });
+
+
+
+    // ── SCROLL PROGRESS (cinematic: driven by section index) ──
+    function updateProgress(idx, total) {
+      const pct = total <= 1 ? 100 : (idx / (total - 1)) * 100;
+      document.getElementById('scroll-progress').style.width = pct + '%';
+    }
+
+    // ── CINEMATIC SECTION ENGINE ──
+    (function () {
+      // Collect all slides: sections + footer
+      const wrap = document.getElementById('cinema-wrap');
+      const dotsWrap = document.getElementById('cinema-dots');
+      const sections = Array.from(wrap.querySelectorAll('section, .photo-section'));
+      const footer = wrap.querySelector('footer');
+      const slides = footer ? [...sections, footer] : sections;
+      const total = slides.length;
+
+      let current = 0;
+      let locked = false;           // transition lock — prevents spam
+      const LOCK_MS = 1150;           // matches CSS transition duration
+
+      // ── Assign initial positional classes ──
+      function applyClasses(idx) {
+        slides.forEach((sl, i) => {
+          sl.classList.remove('cs-current', 'cs-above', 'cs-below');
+          if (i < idx) sl.classList.add('cs-above');
+          else if (i === idx) sl.classList.add('cs-current');
+          else sl.classList.add('cs-below');
+        });
+        updateProgress(idx, total);
+        updateDots(idx);
+      }
+
+      // ── Navigate to a specific slide ──
+      function goTo(idx, force) {
+        if (locked && !force) return;
+        if (idx < 0 || idx >= total) return;
+        if (idx === current && !force) return;
+        locked = true;
+        current = idx;
+        applyClasses(current);
+        // Trigger reveal animations for the new slide
+        triggerReveals(slides[current]);
+        setTimeout(() => { locked = false; }, LOCK_MS);
+      }
+
+      function goNext() { goTo(current + 1); }
+      function goPrev() { goTo(current - 1); }
+
+      // ── Build nav dots ──
+      slides.forEach((_, i) => {
+        const dot = document.createElement('span');
+        dot.className = 'cdot' + (i === 0 ? ' active' : '');
+        dot.addEventListener('click', () => goTo(i));
+        dotsWrap.appendChild(dot);
+      });
+
+      function updateDots(idx) {
+        dotsWrap.querySelectorAll('.cdot').forEach((d, i) => {
+          d.classList.toggle('active', i === idx);
+        });
+      }
+
+      // ── Reveal animations: trigger .reveal & .timeline-item inside current slide ──
+      function triggerReveals(slide) {
+        setTimeout(() => {
+          slide.querySelectorAll('.reveal, .timeline-item, .gallery-item').forEach(el => {
+            el.classList.add('visible');
+          });
+        }, 180);
+      }
+
+      // ── Wheel / trackpad ──
+      let wheelAcc = 0;
+      let wheelTimer = null;
+      window.addEventListener('wheel', (e) => {
+        // If the gallery is current slide, let it scroll internally first
+        const currentSlide = slides[current];
+        if (currentSlide && currentSlide.id === 'gallery') {
+          const gallery = currentSlide;
+          const atTop = gallery.scrollTop <= 0;
+          const atBottom = gallery.scrollTop + gallery.clientHeight >= gallery.scrollHeight - 2;
+          // Only navigate slide if we're at the boundary
+          if ((e.deltaY < 0 && !atTop) || (e.deltaY > 0 && !atBottom)) {
+            return; // let the gallery scroll naturally
+          }
+        }
+        e.preventDefault();
+        wheelAcc += e.deltaY;
+        clearTimeout(wheelTimer);
+        wheelTimer = setTimeout(() => { wheelAcc = 0; }, 80);
+        if (Math.abs(wheelAcc) >= 40) {
+          if (wheelAcc > 0) goNext(); else goPrev();
+          wheelAcc = 0;
+        }
+      }, { passive: false });
+
+      // ── Keyboard ──
+      window.addEventListener('keydown', (e) => {
+        if (e.key === 'ArrowDown' || e.key === 'PageDown') { e.preventDefault(); goNext(); }
+        if (e.key === 'ArrowUp' || e.key === 'PageUp') { e.preventDefault(); goPrev(); }
+        if (e.key === 'Home') { e.preventDefault(); goTo(0); }
+        if (e.key === 'End') { e.preventDefault(); goTo(total - 1); }
+      });
+
+      // ── Touch / swipe ──
+      let touchStartY = 0;
+      let touchStartX = 0;
+      window.addEventListener('touchstart', (e) => {
+        touchStartY = e.touches[0].clientY;
+        touchStartX = e.touches[0].clientX;
+      }, { passive: true });
+
+      window.addEventListener('touchend', (e) => {
+        const dy = touchStartY - e.changedTouches[0].clientY;
+        const dx = Math.abs(touchStartX - e.changedTouches[0].clientX);
+        // Only handle vertical swipes (ignore horizontal — photos section scrolls horizontally)
+        if (Math.abs(dy) < 40 || dx > Math.abs(dy) * 0.8) return;
+        if (dy > 0) goNext(); else goPrev();
+      }, { passive: true });
+
+      // ── Init: set first slide as current ──
+      applyClasses(0);
+      triggerReveals(slides[0]);   // show hero content immediately
+
+    })();
+
+    // ── REVEAL ON SCROLL (IntersectionObserver kept for non-cinematic fallback,
+    //    but primary triggering is now done by triggerReveals() above) ──
+    const revealEls = document.querySelectorAll('.reveal');
+    const timelineItems = document.querySelectorAll('.timeline-item');
+    const galleryItemEls = document.querySelectorAll('.gallery-item');
+
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(e => {
+        if (e.isIntersecting) e.target.classList.add('visible');
+      });
+    }, { threshold: 0.12 });
+
+    revealEls.forEach(el => observer.observe(el));
+    timelineItems.forEach(el => observer.observe(el));
+    galleryItemEls.forEach(el => observer.observe(el));
+
+    // ── PROPOSAL ──
+    function sayYes() {
+      document.getElementById('yes-overlay').classList.add('show');
+      // Burst hearts on overlay
+      burstHearts();
+    }
+
+    function burstHearts() {
+      for (let i = 0; i < 20; i++) {
+        const h = new Heart();
+        h.x = W / 2 + (Math.random() - 0.5) * W * 0.5;
+        h.y = H * 0.7;
+        h.size = Math.random() * 18 + 8;
+        h.speed = Math.random() * 2 + 1;
+        h.opacity = Math.random() * 0.5 + 0.2;
+        hearts.push(h);
+      }
+    }
+
+    // ── SMOOTH HOVER CURSOR EFFECT ──
+    document.querySelectorAll('.memory-card, .btn-primary, .btn-secondary, .photo-frame, .polaroid, .collage-frame').forEach(el => {
+      el.addEventListener('mousemove', (e) => {
+        const rect = el.getBoundingClientRect();
+        const x = e.clientX - rect.left;
+        const y = e.clientY - rect.top;
+        const cx = rect.width / 2;
+        const cy = rect.height / 2;
+        const dx = (x - cx) / cx * 6;
+        const dy = (y - cy) / cy * 6;
+        el.style.transform = `perspective(800px) rotateX(${-dy}deg) rotateY(${dx}deg) translateY(-4px)`;
+      });
+      el.addEventListener('mouseleave', () => {
+        el.style.transform = '';
+      });
+    });
+
+    // Stagger memory cards
+    document.querySelectorAll('.memory-card').forEach((card, i) => {
+      card.style.transitionDelay = `${i * 0.08}s`;
+    });
+  </script>
+
+  <!-- ── LIGHTBOX ── -->
+  <div id="lightbox">
+    <div class="lb-backdrop" id="lb-backdrop"></div>
+    <div class="lb-content">
+      <button class="lb-nav lb-prev" id="lb-prev" title="Previous">&#8592;</button>
+      <button class="lb-nav lb-next" id="lb-next" title="Next">&#8594;</button>
+      <div class="lb-frame" id="lb-frame">
+        <div class="lb-ph" id="lb-ph">
+          <span class="lb-ph-icon">📷</span>
+          <span>Your photo will appear here</span>
+        </div>
+      </div>
+      <div class="lb-caption-text" id="lb-caption"></div>
+      <div class="lb-counter" id="lb-counter"></div>
+      <button class="lb-close" id="lb-close" title="Close">✕</button>
+    </div>
+  </div>
+
+  <script>
+    // ─────────────────────────────────────────────
+    // LIGHTBOX ENGINE
+    // ─────────────────────────────────────────────
+    (function () {
+      const lb = document.getElementById('lightbox');
+      const lbFrame = document.getElementById('lb-frame');
+      const lbCaption = document.getElementById('lb-caption');
+      const lbCounter = document.getElementById('lb-counter');
+      const lbPrev = document.getElementById('lb-prev');
+      const lbNext = document.getElementById('lb-next');
+      const lbClose = document.getElementById('lb-close');
+      const lbBackdrop = document.getElementById('lb-backdrop');
+      const lbPh = document.getElementById('lb-ph');
+
+      // Collect all lightbox-able items
+      let lbItems = [];
+      let lbIndex = 0;
+
+      function gatherItems() {
+        lbItems = Array.from(document.querySelectorAll('[data-lightbox]'));
+      }
+
+      function buildFrame(item) {
+        const caption = item.dataset.caption || '';
+        // Check for real <img> inside
+        const img = item.querySelector('img');
+        lbFrame.innerHTML = '';
+        const close = document.createElement('button');
+        close.className = 'lb-close';
+        close.id = 'lb-close-inner';
+        close.title = 'Close';
+        close.innerHTML = '✕';
+        close.addEventListener('click', closeLb);
+        if (img) {
+          const newImg = document.createElement('img');
+          newImg.src = img.src;
+          newImg.alt = img.alt || '';
+          newImg.style.cssText = 'width:100%;max-height:70vh;object-fit:contain;display:block;border-radius:12px;';
+          lbFrame.appendChild(newImg);
+        } else {
+          // Placeholder mode
+          const ph = document.createElement('div');
+          ph.className = 'lb-ph';
+          // Mirror the placeholder from the original element
+          const origPh = item.querySelector('.polaroid-ph, .wide-frame-ph, .collage-ph, .gi-ph');
+          const iconEl = origPh && origPh.querySelector('[class*="icon"]');
+          const textEl = origPh && origPh.querySelector('span:last-child');
+          ph.innerHTML = `<span class="lb-ph-icon">${iconEl ? iconEl.textContent : '📷'}</span><span>${textEl ? textEl.textContent : 'Add your photo here'}</span>`;
+          lbFrame.appendChild(ph);
+        }
+        lbFrame.appendChild(close);
+        lbCaption.textContent = caption;
+        lbCounter.textContent = `${lbIndex + 1} of ${lbItems.length}`;
+      }
+
+      function openLb(item) {
+        gatherItems();
+        lbIndex = lbItems.indexOf(item);
+        if (lbIndex < 0) lbIndex = 0;
+        buildFrame(lbItems[lbIndex]);
+        lb.classList.add('open');
+        document.body.style.overflow = 'hidden';
+      }
+
+      function closeLb() {
+        lb.classList.remove('open');
+        document.body.style.overflow = '';
+      }
+
+      function showNext() {
+        gatherItems();
+        lbIndex = (lbIndex + 1) % lbItems.length;
+        buildFrame(lbItems[lbIndex]);
+      }
+
+      function showPrev() {
+        gatherItems();
+        lbIndex = (lbIndex - 1 + lbItems.length) % lbItems.length;
+        buildFrame(lbItems[lbIndex]);
+      }
+
+      // Attach click to all lightbox elements (also future dynamic adds)
+      document.addEventListener('click', (e) => {
+        const target = e.target.closest('[data-lightbox]');
+        if (target) {
+          e.stopPropagation();
+          openLb(target);
+        }
+      });
+
+      lbClose.addEventListener('click', closeLb);
+      lbBackdrop.addEventListener('click', closeLb);
+      lbNext.addEventListener('click', (e) => { e.stopPropagation(); showNext(); });
+      lbPrev.addEventListener('click', (e) => { e.stopPropagation(); showPrev(); });
+
+      // Keyboard nav
+      window.addEventListener('keydown', (e) => {
+        if (!lb.classList.contains('open')) return;
+        if (e.key === 'Escape') closeLb();
+        if (e.key === 'ArrowRight') showNext();
+        if (e.key === 'ArrowLeft') showPrev();
+      });
+
+      // Touch swipe in lightbox
+      let lbTouchX = 0;
+      lb.addEventListener('touchstart', (e) => { lbTouchX = e.touches[0].clientX; }, { passive: true });
+      lb.addEventListener('touchend', (e) => {
+        const dx = lbTouchX - e.changedTouches[0].clientX;
+        if (Math.abs(dx) > 50) { dx > 0 ? showNext() : showPrev(); }
+      }, { passive: true });
+    })();
+
+    // ─────────────────────────────────────────────
+    // GALLERY STAGGERED REVEAL
+    // ─────────────────────────────────────────────
+    (function () {
+      const galleryItems = document.querySelectorAll('.gallery-item');
+      galleryItems.forEach((item, i) => {
+        item.style.transitionDelay = `${(i % 4) * 0.1}s`;
+      });
+    })();
+
+    // ─────────────────────────────────────────────
+    // PHOTO SECTIONS: register with cinematic engine
+    // Photo sections use class .photo-section — they
+    // already have the transition CSS baked in.
+    // The cinematic engine's querySelectorAll('section')
+    // won't pick them up, so we patch the engine below.
+    // ─────────────────────────────────────────────
+    // (The engine patch is already handled because
+    //  photo-section elements inherit the same fixed-
+    //  position + transition pattern and the engine
+    //  reads ALL slides inside #cinema-wrap including
+    //  the photo-section divs via the selector update below)
+  </script>
+</body>
+
+</html>
